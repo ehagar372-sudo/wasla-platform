@@ -15,6 +15,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { RequestExchange } from "@/components/forms/request-exchange";
 import { SkillCard } from "@/components/skills/skill-card";
+import { Reveal } from "@/components/ui/reveal";
+import { SplitWords } from "@/components/motion/split-words";
+
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -55,7 +58,7 @@ export default async function SkillPage({ params }: Props) {
 
   return (
     <Container className="py-10 sm:py-14">
-      <Link href="/explore" className="mb-6 inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+      <Link href="/explore" className="enter enter-start nudge-back link-underline mb-6 inline-flex items-center gap-2 font-semibold text-accent">
         <ArrowRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
         {t.common.backToExplore}
       </Link>
@@ -67,7 +70,8 @@ export default async function SkillPage({ params }: Props) {
       )}
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <article>
+        <article className="stagger-in">
+          <div className="media-reveal rounded-3xl">
           <PhotoSlot
             file={categoryPhoto(listing.category?.slug) ?? "/photos/categories/other.jpg"}
             alt={listing.category?.name ?? listing.title}
@@ -75,18 +79,21 @@ export default async function SkillPage({ params }: Props) {
             sizes="(min-width: 1024px) 700px, 100vw"
             className="aspect-[16/8] rounded-3xl ring-1 ring-border"
             fallback={
-              <span className="grid size-20 place-items-center rounded-3xl bg-surface text-accent shadow-sm">
+              <span className="animate-float grid size-20 place-items-center rounded-3xl bg-surface text-accent shadow-sm">
                 <CategoryIcon slug={listing.category?.slug} className="size-10" />
               </span>
             }
           />
+          </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-2">
             {listing.category && <Badge>{listing.category.name}</Badge>}
             {listing.level && <Badge tone="outline">{t.common.levels[listing.level]}</Badge>}
             {listing.isDemo && <Badge tone="demo">{t.common.demoBadge}</Badge>}
           </div>
-          <h1 className="mt-4 text-3xl font-black sm:text-4xl">{listing.title}</h1>
+          <h1 className="mt-4 text-3xl font-black sm:text-4xl">
+            <SplitWords text={listing.title} delay={250} />
+          </h1>
 
           {listing.description && (
             <section className="mt-8">
@@ -98,9 +105,10 @@ export default async function SkillPage({ params }: Props) {
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-bold">{t.skill.outcomes}</h2>
             {listing.outcomes.length > 0 ? (
+              <Reveal variant="stagger">
               <ul className="grid gap-3 sm:grid-cols-2">
                 {listing.outcomes.map((o) => (
-                  <li key={o} className="card flex items-start gap-3 p-4">
+                  <li key={o} className="card card-hover flex items-start gap-3 p-4">
                     <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-success/20 text-success">
                       <Check className="size-4" aria-hidden="true" />
                     </span>
@@ -108,6 +116,7 @@ export default async function SkillPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+              </Reveal>
             ) : (
               <p className="text-muted">{t.skill.outcomesEmpty}</p>
             )}
@@ -126,7 +135,7 @@ export default async function SkillPage({ params }: Props) {
           </section>
         </article>
 
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <aside className="enter enter-end [--d:350ms] space-y-6 lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{t.skill.teacher}</h2>
             <Link href={`/profile/${listing.teacher.id}`} className="flex items-center gap-4 hover:text-accent">
@@ -158,8 +167,10 @@ export default async function SkillPage({ params }: Props) {
         <section className="mt-16">
           <h2 className="mb-6 text-2xl font-bold">{t.common.category}: {listing.category?.name}</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {related.map((l) => (
-              <SkillCard key={l.id} listing={l} t={t} locale={locale} />
+            {related.map((l, i) => (
+              <Reveal key={l.id} variant="scale" delay={i * 100} className="h-full">
+                <SkillCard listing={l} t={t} locale={locale} />
+              </Reveal>
             ))}
           </div>
         </section>

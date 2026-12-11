@@ -42,7 +42,7 @@ export function FaqExplorer() {
 
       <div aria-live="polite" className="mt-10 space-y-10">
         {groups.length === 0 ? (
-          <div className="card p-10 text-center">
+          <div className="card enter enter-scale p-10 text-center">
             <span className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
               <SearchX className="size-7" aria-hidden="true" />
             </span>
@@ -54,7 +54,7 @@ export function FaqExplorer() {
           </div>
         ) : (
           groups.map((g) => (
-            <section key={g.id} aria-labelledby={`faq-group-${g.id}`}>
+            <section key={g.id} aria-labelledby={`faq-group-${g.id}`} className="enter">
               <h2 id={`faq-group-${g.id}`} className="mb-4 text-lg font-bold text-accent">
                 {g.title}
               </h2>

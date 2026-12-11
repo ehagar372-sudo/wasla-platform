@@ -8,6 +8,9 @@ import { Container } from "@/components/ui/container";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, DemoNotice } from "@/components/ui/badge";
 import { CategoryIcon } from "@/components/ui/category-icon";
+import { Reveal } from "@/components/ui/reveal";
+import { SplitWords } from "@/components/motion/split-words";
+
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -38,11 +41,15 @@ export default async function ProfilePage({ params }: Props) {
         </div>
       )}
 
-      <header className="card flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <Avatar name={member.name} url={member.avatarUrl} size="xl" />
+      <header className="card enter enter-scale flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="enter enter-pop [--d:200ms]">
+          <Avatar name={member.name} url={member.avatarUrl} size="xl" />
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-black">{member.name}</h1>
+            <h1 className="text-3xl font-black">
+              <SplitWords text={member.name} delay={250} />
+            </h1>
             {member.isDemo && <Badge tone="demo">{t.common.demoBadge}</Badge>}
           </div>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{member.bio || p.noBio}</p>
@@ -61,11 +68,12 @@ export default async function ProfilePage({ params }: Props) {
             {p.offered}
           </h2>
           {member.offers.length > 0 ? (
+            <Reveal variant="stagger">
             <ul className="grid gap-4 sm:grid-cols-2">
               {member.offers.map((skill) => (
                 <li key={skill.id}>
                   <Link href={`/skills/${skill.id}`} className="card card-hover flex h-full items-start gap-4 p-5">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-lavender text-accent">
+                    <span className="icon-pop icon-fill grid size-12 shrink-0 place-items-center rounded-2xl bg-lavender text-accent">
                       <CategoryIcon slug={skill.categorySlug} className="size-6" />
                     </span>
                     <span>
@@ -78,6 +86,7 @@ export default async function ProfilePage({ params }: Props) {
                 </li>
               ))}
             </ul>
+            </Reveal>
           ) : (
             <p className="card p-6 text-muted">{p.noOffers}</p>
           )}
@@ -89,14 +98,14 @@ export default async function ProfilePage({ params }: Props) {
           )}
         </section>
 
-        <div className="space-y-8">
+        <div className="enter enter-end [--d:300ms] space-y-8">
           <section aria-labelledby="wanted">
             <h2 id="wanted" className="mb-4 flex items-center gap-2 text-xl font-bold">
               <Repeat2 className="size-5 text-accent" aria-hidden="true" />
               {p.wanted}
             </h2>
             {member.wants.length > 0 ? (
-              <ul className="flex flex-wrap gap-2">
+              <ul className="stagger-in [--d:500ms] flex flex-wrap gap-2">
                 {member.wants.map((w) => (
                   <li key={w}>
                     <Badge className="px-4 py-1.5 text-sm">{w}</Badge>

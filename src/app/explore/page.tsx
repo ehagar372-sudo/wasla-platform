@@ -9,6 +9,9 @@ import { Container } from "@/components/ui/container";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DemoNotice } from "@/components/ui/badge";
 import { SkillCard } from "@/components/skills/skill-card";
+import { Reveal } from "@/components/ui/reveal";
+import { SplitWords } from "@/components/motion/split-words";
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -54,10 +57,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
     <>
       <section className="hero-glow border-b border-border">
         <Container className="py-12 sm:py-16">
-          <h1 className="text-4xl font-black sm:text-5xl">{e.title}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">{e.text}</p>
+          <h1 className="text-4xl font-black sm:text-5xl">
+            <SplitWords text={e.title} />
+          </h1>
+          <p className="enter [--d:300ms] mt-4 max-w-2xl text-lg text-muted">{e.text}</p>
 
-          <form action="/explore" method="get" role="search" className="mt-8 grid gap-3 md:grid-cols-[1fr_14rem_auto]">
+          <form action="/explore" method="get" role="search" className="enter [--d:420ms] mt-8 grid gap-3 md:grid-cols-[1fr_14rem_auto]">
             {category && <input type="hidden" name="category" value={category} />}
             <div>
               <label htmlFor="q" className="sr-only">
@@ -96,14 +101,14 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
             </Button>
           </form>
 
-          <nav aria-label={e.categoriesLabel} className="mt-6">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label={e.categoriesLabel} className="enter [--d:540ms] mt-6">
+            <ul className="stagger-in [--d:560ms] flex flex-wrap gap-2">
               <li>
                 <Link
                   href={chipHref("")}
                   aria-current={!category ? "true" : undefined}
                   className={cx(
-                    "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors",
+                    "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-95",
                     !category ? "border-primary bg-primary text-primary-fg" : "border-border bg-surface hover:bg-lavender",
                   )}
                 >
@@ -116,7 +121,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
                     href={chipHref(c.slug)}
                     aria-current={category === c.slug ? "true" : undefined}
                     className={cx(
-                      "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors",
+                      "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-95",
                       category === c.slug
                         ? "border-primary bg-primary text-primary-fg"
                         : "border-border bg-surface hover:bg-lavender",
@@ -164,13 +169,15 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
 
             {listings.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {listings.map((listing) => (
-                  <SkillCard key={listing.id} listing={listing} t={t} locale={locale} />
+                {listings.map((listing, i) => (
+                  <Reveal key={listing.id} variant="scale" delay={(i % 3) * 90} className="h-full">
+                    <SkillCard listing={listing} t={t} locale={locale} />
+                  </Reveal>
                 ))}
               </div>
             ) : (
-              <div className="card mx-auto max-w-lg p-10 text-center">
-                <span className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
+              <div className="card enter enter-scale mx-auto max-w-lg p-10 text-center">
+                <span className="animate-float mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
                   <SearchX className="size-7" aria-hidden="true" />
                 </span>
                 <h2 className="text-xl font-bold">{hasFilters ? e.emptyTitle : e.noListingsTitle}</h2>

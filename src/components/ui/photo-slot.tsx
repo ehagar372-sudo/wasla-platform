@@ -32,7 +32,7 @@ export function PhotoSlot({ file, alt, className, sizes, priority, fallback }: P
   const exists = photoExists(file);
 
   return (
-    <div className={cx("relative overflow-hidden bg-lavender", className)}>
+    <div className={cx("relative overflow-clip bg-lavender", className)}>
       <div
         role={exists ? undefined : "img"}
         aria-label={exists ? undefined : alt}

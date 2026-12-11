@@ -22,7 +22,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
         const buttonId = `${uid}-btn-${item.id}`;
         const panelId = `${uid}-panel-${item.id}`;
         return (
-          <li key={item.id} className={cx("card overflow-hidden", isOpen && "border-primary/50")}>
+          <li key={item.id} className={cx("card overflow-hidden", isOpen ? "border-primary/50 shadow-[var(--shadow-lg)]" : "hover:border-primary/30")}>
             <h3>
               <button
                 id={buttonId}
@@ -36,7 +36,8 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
                 <span
                   aria-hidden="true"
                   className={cx(
-                    "grid size-8 shrink-0 place-items-center rounded-full bg-lavender text-accent transition-transform duration-300",
+                    "grid size-8 shrink-0 place-items-center rounded-full bg-lavender text-accent transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                    isOpen && "bg-primary text-primary-fg",
                     isOpen && "rotate-180",
                   )}
                 >
@@ -50,7 +51,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
               aria-labelledby={buttonId}
               inert={!isOpen}
               className={cx(
-                "grid transition-[grid-template-rows] duration-300 ease-out",
+                "acc-panel grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
               )}
             >

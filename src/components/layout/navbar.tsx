@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { NavLinks, type NavLink } from "./nav-links";
 import { MobileMenu } from "./mobile-menu";
+import { HeaderShell } from "./header-shell";
 
 async function getCurrentUserId(): Promise<string | null> {
   if (!isSupabaseConfigured) return null;
@@ -58,13 +59,13 @@ export async function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/90 backdrop-blur-md">
+    <HeaderShell>
       {/* 3 columns: brand | centred navigation | actions. In RTL the brand sits on the right, actions on the left. */}
       <div className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[4.25rem] sm:px-8 xl:gap-6">
         <Logo name={t.meta.siteName} label={`${t.meta.siteName} — ${t.nav.home}`} />
 
         <nav aria-label={t.nav.primary} className="col-start-2 hidden justify-center xl:flex">
-          <NavLinks links={links} className="flex items-center gap-1" />
+          <NavLinks links={links} pillId="desktop" className="flex items-center gap-1" />
         </nav>
 
         <div className="col-start-3 flex items-center justify-end gap-2">
@@ -74,6 +75,6 @@ export async function Navbar() {
           <MobileMenu links={links}>{authActions}</MobileMenu>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

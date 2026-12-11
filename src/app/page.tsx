@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Check, HeartHandshake, Search, Sparkles, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Check, GraduationCap, HeartHandshake, Search, Sparkles, UserPlus, Users, Wallet } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getCategories, getListings } from "@/lib/data";
 import { photos } from "@/lib/photos";
@@ -10,6 +10,11 @@ import { CategoryIcon } from "@/components/ui/category-icon";
 import { Reveal } from "@/components/ui/reveal";
 import { DemoNotice } from "@/components/ui/badge";
 import { SkillCard } from "@/components/skills/skill-card";
+import { SplitWords } from "@/components/motion/split-words";
+import { PointerField } from "@/components/motion/pointer-field";
+import { InteractiveCard } from "@/components/motion/interactive-card";
+import { Magnetic } from "@/components/motion/magnetic";
+import { CtaBand } from "@/components/motion/cta-band";
 
 export default async function HomePage() {
   const { locale, t } = await getI18n();
@@ -24,57 +29,90 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="hero-glow relative overflow-hidden">
+      {/* HERO — opening scene: words rise in, the photo is unveiled, chips pop and follow the pointer */}
+      <PointerField className="hero-glow relative overflow-clip">
         <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-28">
-          <div className="animate-fade-up">
-            <p className="mb-5 inline-flex rounded-full bg-lavender px-4 py-1.5 text-sm font-semibold text-accent">
+          <div className="sd-hero-out">
+            <p className="enter enter-pop mb-5 inline-flex items-center gap-2 rounded-full bg-lavender px-4 py-1.5 text-sm font-semibold text-accent">
+              <span aria-hidden="true" className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/50" />
+                <span className="relative inline-flex size-2 rounded-full bg-primary" />
+              </span>
               {h.hero.eyebrow}
             </p>
-            <h1 className="text-4xl font-black sm:text-5xl lg:text-6xl">{h.hero.title}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-muted">{h.hero.text}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/sign-up" size="lg">
-                {h.hero.ctaPrimary}
-              </ButtonLink>
-              <ButtonLink href="/explore" variant="secondary" size="lg">
-                {h.hero.ctaSecondary}
-              </ButtonLink>
+            <h1 className="text-4xl font-black sm:text-5xl lg:text-6xl">
+              <SplitWords text={h.hero.title} delay={120} />
+            </h1>
+            <p className="enter [--d:520ms] mt-6 max-w-xl text-lg leading-8 text-muted">{h.hero.text}</p>
+            <div className="enter [--d:680ms] mt-9 flex flex-wrap gap-3">
+              <Magnetic>
+                <ButtonLink href="/sign-up" size="lg">
+                  {h.hero.ctaPrimary}
+                </ButtonLink>
+              </Magnetic>
+              <Magnetic>
+                <ButtonLink href="/explore" variant="secondary" size="lg">
+                  {h.hero.ctaSecondary}
+                </ButtonLink>
+              </Magnetic>
             </div>
           </div>
 
-          <div className="relative animate-fade-up [animation-delay:150ms]">
-            <PhotoSlot
-              file={photos.hero.file}
-              alt={photos.hero.alt[locale]}
-              priority
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="aspect-[4/4.3] rounded-[2rem] shadow-[var(--shadow-lg)] ring-1 ring-border"
-            />
+          <div className="sd-parallax relative [--px-amt:26px]">
+            <div className="depth [--depth:-8]">
+              <div className="media-reveal brand-live enter enter-fade [--d:180ms] rounded-[2rem] shadow-[var(--shadow-lg)] ring-1 ring-border">
+                <PhotoSlot
+                  file={photos.hero.file}
+                  alt={photos.hero.alt[locale]}
+                  priority
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                  className="aspect-[4/4.3] rounded-[2rem]"
+                />
+              </div>
+            </div>
             {/* Decorative chips illustrating the concept (marked as an example) */}
-            <div
-              aria-hidden="true"
-              className="animate-float absolute -bottom-5 start-4 rounded-2xl border border-border bg-surface px-4 py-3 shadow-[var(--shadow-lg)] sm:start-[-1.5rem]"
-            >
-              <p className="text-xs font-semibold text-muted">{h.hero.chipLabel}</p>
-              <p className="mt-1 font-bold text-accent">{h.hero.chipTeach}</p>
-              <p className="font-bold">{h.hero.chipLearn}</p>
+            <div aria-hidden="true" className="depth absolute -bottom-5 start-4 [--depth:16] sm:start-[-1.5rem]">
+              <div className="enter enter-pop [--d:1000ms]">
+                <div className="animate-float rounded-2xl border border-border bg-surface px-4 py-3 shadow-[var(--shadow-lg)]">
+                  <p className="text-xs font-semibold text-muted">{h.hero.chipLabel}</p>
+                  <p className="mt-1 font-bold text-accent">{h.hero.chipTeach}</p>
+                  <p className="font-bold">{h.hero.chipLearn}</p>
+                </div>
+              </div>
+            </div>
+            {/* Decorative "connection": two people linked by a flowing line */}
+            <div aria-hidden="true" className="depth absolute -top-5 end-4 [--depth:-18] sm:end-[-1.25rem]">
+              <div className="enter enter-pop [--d:1150ms]">
+                <div className="animate-float-slow flex items-center gap-1.5 rounded-2xl border border-border bg-surface/95 p-2.5 shadow-[var(--shadow-lg)]">
+                  <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-primary to-ring text-white">
+                    <GraduationCap className="size-[1.1rem]" />
+                  </span>
+                  <svg viewBox="0 0 56 16" className="connect-flow h-4 w-12">
+                    <path d="M2 8 C 16 -2, 40 18, 54 8" fill="none" stroke="var(--primary)" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
+                  </svg>
+                  <span className="grid size-9 place-items-center rounded-full bg-lavender text-accent">
+                    <Sparkles className="size-[1.1rem]" />
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </Container>
-      </section>
+      </PointerField>
 
       {/* CONCEPT */}
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <Reveal>
+          <Reveal variant="media" className="sd-media brand-live rounded-3xl">
             <PhotoSlot
               file={photos.concept.file}
               alt={photos.concept.alt[locale]}
               className="aspect-[4/3] rounded-3xl shadow-[var(--shadow)] ring-1 ring-border"
             />
           </Reveal>
-          <Reveal delay={100}>
+          <div>
             <SectionHeading align="start" eyebrow={h.concept.eyebrow} title={h.concept.title} text={h.concept.text} />
+            <Reveal variant="stagger" delay={200}>
             <ul className="mt-8 space-y-5">
               {h.concept.points.map((p) => (
                 <li key={p.title} className="flex gap-4">
@@ -88,7 +126,8 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
       </Section>
 
@@ -97,16 +136,18 @@ export default async function HomePage() {
         <SectionHeading eyebrow={h.categories.eyebrow} title={h.categories.title} text={h.categories.text} />
         <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
           {categories.map((c, i) => (
-            <Reveal key={c.slug} delay={(i % 4) * 70}>
-              <Link
-                href={`/explore?category=${c.slug}`}
-                className="card card-hover flex h-full flex-col items-center gap-3 p-6 text-center"
-              >
-                <span className="grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
-                  <CategoryIcon slug={c.slug} className="size-7" />
-                </span>
-                <span className="font-bold leading-snug">{c.name}</span>
-              </Link>
+            <Reveal key={c.slug} variant="scale" delay={(i % 4) * 80} className="h-full">
+              <InteractiveCard tilt={8}>
+                <Link
+                  href={`/explore?category=${c.slug}`}
+                  className="card card-hover flex h-full flex-col items-center gap-3 p-6 text-center"
+                >
+                  <span className="icon-pop icon-fill grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
+                    <CategoryIcon slug={c.slug} className="size-7" />
+                  </span>
+                  <span className="font-bold leading-snug">{c.name}</span>
+                </Link>
+              </InteractiveCard>
             </Reveal>
           ))}
         </div>
@@ -121,18 +162,25 @@ export default async function HomePage() {
       {/* STEPS */}
       <Section>
         <SectionHeading eyebrow={h.steps.eyebrow} title={h.steps.title} text={h.steps.text} />
-        <ol className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="relative mt-14">
+        {/* connecting line that draws across the four steps (large screens) */}
+        <Reveal variant="fade" className="pointer-events-none absolute inset-x-[12%] top-12 hidden lg:block">
+          <span aria-hidden="true" className="reveal-line block h-0.5 rounded-full bg-gradient-to-r from-primary via-ring to-primary/20" />
+        </Reveal>
+        <ol className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {h.steps.items.map((step, i) => {
             const Icon = stepIcons[i] ?? UserPlus;
             return (
               <li key={step.title}>
-                <Reveal delay={i * 80} className="h-full">
-                  <div className="card relative h-full p-6">
-                    <span className="absolute end-5 top-4 text-5xl font-black text-lavender" aria-hidden="true">
+                <Reveal delay={i * 110} className="h-full">
+                  <div className="card card-hover relative h-full p-6">
+                    <span className="step-number absolute end-5 top-4 text-5xl font-black text-lavender" aria-hidden="true">
                       {i + 1}
                     </span>
-                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-primary text-primary-fg">
-                      <Icon className="size-6" aria-hidden="true" />
+                    <span className="reveal-icon mb-5 grid size-12 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_10px_24px_-10px_var(--primary)]">
+                      <span className="icon-pop grid place-items-center">
+                        <Icon className="size-6" aria-hidden="true" />
+                      </span>
                     </span>
                     <h3 className="text-lg font-bold">{step.title}</h3>
                     <p className="mt-2 text-muted">{step.text}</p>
@@ -142,6 +190,7 @@ export default async function HomePage() {
             );
           })}
         </ol>
+        </div>
         <div className="mt-10 text-center">
           <ButtonLink href="/how-it-works" variant="ghost">
             {h.steps.learnMore}
@@ -167,7 +216,7 @@ export default async function HomePage() {
         {featured.length > 0 ? (
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {featured.map((listing, i) => (
-              <Reveal key={listing.id} delay={i * 80}>
+              <Reveal key={listing.id} variant="scale" delay={i * 110} className="h-full">
                 <SkillCard listing={listing} t={t} locale={locale} />
               </Reveal>
             ))}
@@ -184,9 +233,9 @@ export default async function HomePage() {
           {h.benefits.items.map((b, i) => {
             const Icon = benefitIcons[i] ?? Sparkles;
             return (
-              <Reveal key={b.title} delay={i * 70}>
-                <div className="card h-full p-6">
-                  <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
+              <Reveal key={b.title} delay={i * 90} className="h-full">
+                <div className="card card-hover h-full p-6">
+                  <span className="icon-pop icon-fill mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="font-bold">{b.title}</h3>
@@ -201,8 +250,9 @@ export default async function HomePage() {
       {/* WHY KNOWLEDGE EXCHANGE MATTERS */}
       <Section tone="soft">
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <Reveal className="order-2 lg:order-1">
+          <div className="order-2 lg:order-1">
             <SectionHeading align="start" eyebrow={h.why.eyebrow} title={h.why.title} text={h.why.text} />
+            <Reveal variant="stagger" delay={250}>
             <ul className="mt-6 space-y-3">
               {h.why.points.map((point) => (
                 <li key={point} className="flex items-start gap-3">
@@ -211,8 +261,9 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-          </Reveal>
-          <Reveal className="order-1 lg:order-2" delay={100}>
+            </Reveal>
+          </div>
+          <Reveal variant="media" className="sd-media brand-live order-1 rounded-3xl lg:order-2" delay={100}>
             <PhotoSlot
               file={photos.language.file}
               alt={photos.language.alt[locale]}
@@ -224,30 +275,22 @@ export default async function HomePage() {
 
       {/* FINAL CTA */}
       <Section>
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary to-[#3d1d8a] px-6 py-14 text-center text-white sm:px-14 sm:py-20">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -end-24 size-72 rounded-full bg-white/10 blur-2xl"
-            />
-            <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold sm:text-4xl">{h.cta.title}</h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-lg leading-8 text-white/85">{h.cta.text}</p>
-            <div className="relative mt-9 flex flex-wrap justify-center gap-3">
-              <Link
-                href="/sign-up"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-7 font-bold text-[#3d1d8a] transition hover:-translate-y-0.5 hover:bg-lavender"
-              >
-                {h.cta.button}
-              </Link>
-              <Link
-                href="/explore"
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/40 px-7 font-semibold text-white transition hover:bg-white/10"
-              >
-                {h.cta.secondary}
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+        <CtaBand title={h.cta.title} text={h.cta.text}>
+          <Magnetic>
+            <Link
+              href="/sign-up"
+              className="btn btn-sheen inline-flex min-h-12 items-center justify-center rounded-full bg-white px-7 font-bold text-[#3d1d8a] shadow-[0_12px_30px_-12px_rgb(0_0_0/0.5)] transition hover:-translate-y-0.5 hover:bg-lavender"
+            >
+              {h.cta.button}
+            </Link>
+          </Magnetic>
+          <Link
+            href="/explore"
+            className="btn inline-flex min-h-12 items-center justify-center rounded-full border border-white/40 px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
+          >
+            {h.cta.secondary}
+          </Link>
+        </CtaBand>
       </Section>
     </>
   );

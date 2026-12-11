@@ -111,12 +111,18 @@ html[lang="ar"] h4 {
   border: 1px solid var(--border);
   border-radius: 1.25rem;
   box-shadow: var(--shadow);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease,
-    transform 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.3s ease, box-shadow 0.35s ease,
+    transform 0.55s var(--ease-out);
 }
-.card-hover:hover {
-  transform: translateY(-3px);
+/* Hover lift is driven by a variable so it composes with the 3D tilt of interactive cards. */
+.card-hover {
+  transform: translateY(var(--lift, 0px));
+}
+.card-hover:hover,
+.card-hover:focus-within {
+  --lift: -5px;
   box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
 }
 
 .field-label {
@@ -134,7 +140,7 @@ html[lang="ar"] h4 {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.3s var(--ease-out), background-color 0.25s ease;
 }
 .field::placeholder {
   color: var(--muted);
@@ -146,19 +152,66 @@ html[lang="ar"] h4 {
 .field:focus-visible {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 30%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 30%, transparent), 0 12px 28px -18px var(--primary);
 }
 .field[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
+/* Page heroes: the original soft glow plus two slowly drifting light blobs ("aurora"). */
 .hero-glow {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   background:
     radial-gradient(60% 55% at 85% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
     radial-gradient(45% 45% at 5% 20%, color-mix(in srgb, var(--ring) 14%, transparent), transparent 70%);
 }
+.hero-glow::before,
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.hero-glow::before {
+  width: 40rem;
+  height: 40rem;
+  top: -20rem;
+  inset-inline-end: -10rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 20%, transparent), transparent);
+  animation: aurora-a 19s var(--ease-in-out) infinite alternate;
+}
+.hero-glow::after {
+  width: 32rem;
+  height: 32rem;
+  top: 25%;
+  inset-inline-start: -14rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ring) 17%, transparent), transparent);
+  animation: aurora-b 23s var(--ease-in-out) infinite alternate;
+}
 
-/* ---------- Motion ---------- */
+/* =====================================================================
+   Motion system
+   One set of easings and keyframes shared by every page. Entrance
+   animations use `backwards` fill so the element's own styles (hover
+   lifts, tilts, the header hide) take over once they finish.
+   ===================================================================== */
+:root {
+  --dir: 1; /* 1 in LTR, -1 in RTL: multiplies horizontal motion so it follows the reading direction */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --intro-delay: 0s;
+}
+[dir="rtl"] {
+  --dir: -1;
+}
+html.intro {
+  --intro-delay: 0.95s;
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
@@ -167,26 +220,526 @@ html[lang="ar"] h4 {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+@keyframes enter-up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-scale { from { opacity: 0; transform: scale(0.94) translateY(12px); } }
+@keyframes enter-start { from { opacity: 0; transform: translateX(calc(var(--dir) * -36px)); } }
+@keyframes enter-end { from { opacity: 0; transform: translateX(calc(var(--dir) * 36px)); } }
+@keyframes enter-down { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes enter-pop {
+  0% { opacity: 0; transform: scale(0.6) translateY(14px); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { transform: none; }
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(0.5em); filter: blur(8px); } }
+@keyframes wipe-off { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes media-settle { from { transform: scale(1.14); } }
+@keyframes aurora-a { to { transform: translate3d(calc(var(--dir) * -6rem), 5rem, 0) scale(1.15); } }
+@keyframes aurora-b { to { transform: translate3d(calc(var(--dir) * 5rem), -3rem, 0) scale(0.9); } }
+@keyframes ring-draw { from { stroke-dashoffset: 44; } }
+@keyframes ring-breathe-a { 50% { transform: translateX(-10px); } }
+@keyframes ring-breathe-b { 50% { transform: translateX(10px); } }
+@keyframes dash-flow { to { stroke-dashoffset: -18; } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes gradient-pan { to { background-position: 100% 50%; } }
+@keyframes orb-drift { 50% { transform: translate3d(calc(var(--dir) * -2.5rem), 2rem, 0) scale(1.1); } }
+@keyframes shimmer { to { transform: translateX(calc(var(--dir) * 100%)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .animate-float { animation: float-soft 6s ease-in-out infinite; }
+.animate-float-slow { animation: float-soft 8s ease-in-out -3s infinite; }
+.animate-spin-slow { animation: spin-slow 48s linear infinite; }
 
-/* Scroll reveal is only hidden when JS is available (class "js" is set by the inline theme script) */
-html.js .reveal {
+/* ---------- Entrance on mount (CSS only: plays from the first paint, before hydration) ----------
+   Usage: class="enter [--d:200ms]" plus an optional variant class. */
+.enter {
+  animation: var(--enter, enter-up) 0.9s var(--ease-out) backwards;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0ms));
+}
+.enter-fade { --enter: enter-fade; }
+.enter-scale { --enter: enter-scale; }
+.enter-start { --enter: enter-start; }
+.enter-end { --enter: enter-end; }
+.enter-pop { --enter: enter-pop; animation-duration: 0.75s; }
+
+/* Children that enter one after another (mount based). */
+.stagger-in > *,
+.stagger-fields > form > * {
+  animation: enter-up 0.8s var(--ease-out) backwards;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0ms) + var(--n, 0) * 70ms);
+}
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(2) { --n: 1; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(3) { --n: 2; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(4) { --n: 3; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(5) { --n: 4; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(6) { --n: 5; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(7) { --n: 6; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(8) { --n: 7; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(9) { --n: 8; }
+:where(.stagger-in, .stagger-fields > form, [data-reveal="stagger"], [data-reveal="stagger"] > :is(ul, ol):only-child) > :nth-child(n + 10) { --n: 9; }
+
+/* ---------- Headings split into whole words ----------
+   Words are never split into letters, so Arabic letters keep their joined shapes. */
+.split-word {
+  display: inline-block;
+}
+.split-enter .split-word {
+  animation: word-in 1s var(--ease-out) backwards;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0ms) + var(--i, 0) * 75ms);
+}
+.split-reveal .split-word {
+  transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out), filter 0.8s var(--ease-out);
+  transition-delay: calc(var(--rd, 0ms) + 120ms + var(--i, 0) * 60ms);
+}
+html.js .reveal:not(.in) .split-reveal .split-word {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translateY(0.5em);
+  filter: blur(6px);
 }
-html.js .reveal.in {
-  opacity: 1;
-  transform: none;
+.heading-eyebrow {
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-spring);
+  transition-delay: var(--rd, 0ms);
+}
+html.js .reveal:not(.in) .heading-eyebrow {
+  opacity: 0;
+  transform: scale(0.8) translateY(8px);
+}
+.heading-text {
+  transition: opacity 0.8s ease, transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--rd, 0ms) + 320ms);
+}
+html.js .reveal:not(.in) .heading-text {
+  opacity: 0;
+  transform: translateY(14px);
 }
 
+/* ---------- Scroll reveal (only hidden when JS is available; "js" is set by the inline script) ---------- */
+html.js .reveal {
+  transition: opacity 0.8s var(--ease-out), transform 0.95s var(--ease-out), filter 0.8s var(--ease-out),
+    clip-path 1.1s var(--ease-in-out);
+  transition-delay: var(--rd, 0ms);
+}
+html.js .reveal:not(.in)[data-reveal="up"] { opacity: 0; transform: translateY(32px); }
+html.js .reveal:not(.in)[data-reveal="fade"] { opacity: 0; }
+html.js .reveal:not(.in)[data-reveal="scale"] { opacity: 0; transform: scale(0.93) translateY(18px); }
+html.js .reveal:not(.in)[data-reveal="start"] { opacity: 0; transform: translateX(calc(var(--dir) * -44px)); }
+html.js .reveal:not(.in)[data-reveal="end"] { opacity: 0; transform: translateX(calc(var(--dir) * 44px)); }
+html.js .reveal:not(.in)[data-reveal="blur"] { opacity: 0; transform: translateY(14px); filter: blur(10px); }
+html.js .reveal[data-reveal="media"] { clip-path: inset(-48px round 1.5rem); } /* negative inset keeps the shadow */
+html.js .reveal:not(.in)[data-reveal="media"] { clip-path: inset(9% 7% 9% 7% round 1.5rem); opacity: 0.4; }
+html.js .reveal[data-reveal="stagger"] > *,
+html.js .reveal[data-reveal="stagger"] > :is(ul, ol):only-child > * {
+  transition: opacity 0.7s var(--ease-out), transform 0.85s var(--ease-out);
+  transition-delay: calc(var(--rd, 0ms) + var(--n, 0) * 70ms);
+}
+html.js .reveal:not(.in)[data-reveal="stagger"] > *,
+html.js .reveal:not(.in)[data-reveal="stagger"] > :is(ul, ol):only-child > * { opacity: 0; transform: translateY(18px); }
+/* a list wrapped by a stagger Reveal animates its items, not itself */
+html.js .reveal[data-reveal="stagger"] > :is(ul, ol):only-child { opacity: 1 !important; transform: none !important; transition: none; }
+
+/* Pieces that react when their Reveal container enters the viewport. */
+.reveal-line {
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 1.6s var(--ease-in-out) 0.25s;
+}
+[dir="rtl"] .reveal-line { transform-origin: right; }
+.reveal.in .reveal-line,
+html:not(.js) .reveal-line { scale: 1 1; }
+.reveal-icon { transition: transform 0.7s var(--ease-spring) calc(var(--rd, 0ms) + 120ms); }
+html.js .reveal:not(.in) .reveal-icon { transform: scale(0.4) rotate(calc(var(--dir) * -25deg)); }
+
+/* ---------- Hero media: a brand-coloured panel wipes off while the photo settles ---------- */
+.media-reveal {
+  position: relative;
+  overflow: clip;
+}
+.media-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--primary), #3d1d8a);
+  transform: scaleX(0);
+  transform-origin: right;
+  animation: wipe-off 1.15s var(--ease-in-out) backwards;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0ms) + 120ms);
+}
+[dir="rtl"] .media-reveal::after { transform-origin: left; }
+.media-reveal > :first-child {
+  animation: media-settle 1.9s var(--ease-out) backwards;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0ms));
+}
+/* The branded fallback art gently "breathes" in large slots: the two rings move apart and link again. */
+.brand-live .brand-ring-a,
+.brand-live .brand-ring-b {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.brand-live .brand-ring-a { animation: ring-breathe-a 7s var(--ease-in-out) infinite; }
+.brand-live .brand-ring-b { animation: ring-breathe-b 7s var(--ease-in-out) infinite; }
+
+/* Pointer depth: --mx/--my (-1..1) are set by <PointerField>; each layer moves by --depth px. */
+.depth {
+  translate: calc(var(--mx, 0) * var(--depth, 10) * 1px) calc(var(--my, 0) * var(--depth, 10) * 1px);
+  transition: translate 0.9s var(--ease-out);
+}
+.connect-flow path { animation: dash-flow 1.4s linear infinite; }
+
+/* ---------- Header ---------- */
+.site-header {
+  transition: transform 0.5s var(--ease-out), box-shadow 0.35s ease, background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+.site-header[data-scrolled="true"] {
+  background-color: color-mix(in srgb, var(--bg) 80%, transparent);
+  box-shadow: 0 12px 32px -20px rgb(36 22 65 / 0.45);
+}
+.site-header[data-hidden="true"] { transform: translateY(-100%); }
+.header-enter {
+  animation: enter-down 0.8s var(--ease-out) backwards;
+  animation-delay: max(0s, calc(var(--intro-delay) - 0.2s));
+}
+.scroll-progress {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  transform-origin: left;
+  scale: 0 1;
+  background: linear-gradient(90deg, var(--primary), var(--ring));
+  pointer-events: none;
+}
+[dir="rtl"] .scroll-progress { transform-origin: right; background: linear-gradient(270deg, var(--primary), var(--ring)); }
+
+/* Logo: the rings draw themselves on load and lean into each other on hover. */
+.logo-ring {
+  stroke-dasharray: 44;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s var(--ease-spring);
+  animation: ring-draw 1.2s var(--ease-out) backwards;
+  animation-delay: calc(var(--intro-delay) + 0.15s);
+}
+.logo-ring-b { animation-delay: calc(var(--intro-delay) + 0.35s); }
+a:hover .logo-ring-a { transform: translateX(2.5px); }
+a:hover .logo-ring-b { transform: translateX(-2.5px); }
+
+/* Theme toggle: sun and moon swap with a spring turn. */
+.theme-icon {
+  position: absolute;
+  transition: transform 0.6s var(--ease-spring), opacity 0.3s ease;
+}
+.theme-icon-sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+.dark .theme-icon-sun { opacity: 1; transform: none; }
+.dark .theme-icon-moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+button:hover > .theme-icon-moon { transform: rotate(-18deg); }
+.dark button:hover > .theme-icon-sun { transform: rotate(45deg); }
+/* Circular reveal when switching theme (View Transitions API; instant switch elsewhere). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-vt,
+html.theme-vt * {
+  transition: none !important;
+}
+
+/* Language switch: the page dims while the other language loads, the globe turns. */
+.lang-globe { transition: transform 0.8s var(--ease-out); }
+.lang-btn:hover .lang-globe { transform: rotate(calc(var(--dir) * 180deg)); }
+html[data-lang-switching] .lang-globe { animation: spin 0.9s linear infinite; }
+.route-stage,
+body > footer,
+.site-footer {
+  transition: opacity 0.45s var(--ease-out), filter 0.45s var(--ease-out);
+}
+html[data-lang-switching] .route-stage,
+html[data-lang-switching] .site-footer {
+  opacity: 0.3;
+  transition-duration: 0.2s;
+}
+
+/* ---------- Page transitions ---------- */
+html[data-route-anim] .route-stage {
+  animation: route-in 0.8s var(--ease-out) backwards;
+  animation-delay: var(--route-delay, 0ms);
+}
+@keyframes route-in { from { opacity: 0; transform: translateY(20px); } }
+@media (hover: hover) and (min-width: 768px) {
+  @keyframes route-in { from { opacity: 0; transform: translateY(20px) scale(0.985); filter: blur(6px); } }
+}
+html[data-navigating="soft"] .route-stage {
+  opacity: 0.5;
+  transition-duration: 0.25s;
+}
+.route-progress {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 75;
+  height: 3px;
+  transform-origin: left;
+  scale: 0 1;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--ring), var(--primary));
+  box-shadow: 0 0 12px var(--ring);
+  transition: opacity 0.35s ease;
+}
+[dir="rtl"] .route-progress { transform-origin: right; }
+html[data-navigating] .route-progress {
+  opacity: 1;
+  animation: progress-grow 6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes progress-grow { from { scale: 0 1; } to { scale: 0.92 1; } }
+
+/* Curtain between pages: two brand layers sweep across in the reading direction. */
+.route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  visibility: hidden;
+}
+html[data-curtain] .route-curtain { visibility: visible; }
+.route-curtain__layer {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--dir) * -101%));
+}
+.route-curtain__layer--a { background: var(--lavender); }
+.route-curtain__layer--b {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--primary), #3d1d8a);
+}
+html[data-curtain="in"] .route-curtain__layer { animation: curtain-in 0.45s var(--ease-in-out) forwards; }
+html[data-curtain="in"] .route-curtain__layer--b { animation-delay: 0.06s; }
+html[data-curtain="out"] .route-curtain__layer {
+  transform: translateX(0);
+  animation: curtain-out 0.6s var(--ease-in-out) forwards;
+}
+html[data-curtain="out"] .route-curtain__layer--a { animation-delay: 0.08s; }
+@keyframes curtain-in { from { transform: translateX(calc(var(--dir) * -101%)); } to { transform: translateX(0); } }
+@keyframes curtain-out { from { transform: translateX(0); } to { transform: translateX(calc(var(--dir) * 101%)); } }
+.route-curtain__mark circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html[data-curtain] .route-curtain__mark .c-a { animation: ring-breathe-a 0.9s var(--ease-in-out) infinite; }
+html[data-curtain] .route-curtain__mark .c-b { animation: ring-breathe-b 0.9s var(--ease-in-out) infinite; }
+
+/* ---------- Opening intro (first visit of a session, decided before first paint) ---------- */
+.site-intro { display: none; }
+html.intro .site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 40% at 50% 45%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%),
+    var(--bg);
+  clip-path: inset(0 0 0 0);
+  animation: intro-out 0.8s var(--ease-in-out) 0.95s forwards;
+}
+@keyframes intro-out { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+.site-intro__ring {
+  stroke-dasharray: 126;
+  animation: intro-ring 0.75s var(--ease-out) backwards;
+}
+.site-intro__ring--b { animation-delay: 0.12s; }
+@keyframes intro-ring { from { stroke-dashoffset: 126; } }
+.site-intro__rings .ring-wrap-a { animation: intro-link-a 0.9s var(--ease-spring) backwards; }
+.site-intro__rings .ring-wrap-b { animation: intro-link-b 0.9s var(--ease-spring) backwards; }
+@keyframes intro-link-a { from { transform: translateX(-12px); } }
+@keyframes intro-link-b { from { transform: translateX(12px); } }
+.site-intro__word { animation: enter-up 0.7s var(--ease-out) 0.3s backwards; }
+
+/* ---------- Interactive cards ---------- */
+.ix { perspective: 1000px; }
+.ix > .card {
+  position: relative;
+  isolation: isolate;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+}
+/* Spotlight that follows the pointer (--px/--py are set by <InteractiveCard>). */
+.ix > .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--px, 50%) var(--py, 50%),
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.ix:hover > .card::before,
+.ix:focus-within > .card::before { opacity: 1; }
+.photo-zoom > * { transition: transform 0.9s var(--ease-out); }
+.ix:hover .photo-zoom > *,
+.ix:focus-within .photo-zoom > * { transform: scale(1.07); }
+.icon-pop { transition: transform 0.55s var(--ease-spring), background-color 0.3s ease, color 0.3s ease; }
+.card-hover:hover .icon-pop,
+.card-hover:focus-within .icon-pop,
+.ix:hover .icon-pop {
+  transform: translateY(-3px) rotate(calc(var(--dir) * -8deg)) scale(1.08);
+}
+.card-hover:hover .icon-fill,
+.card-hover:focus-visible .icon-fill {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+}
+.step-number { transition: color 0.4s ease, transform 0.6s var(--ease-spring); }
+.card:hover .step-number { color: color-mix(in srgb, var(--primary) 30%, transparent); transform: scale(1.12); }
+
+/* Arrows nudge toward the end of the line (the reading direction) on hover. */
+.lucide-arrow-right { transition: translate 0.35s var(--ease-out); }
+a:hover > .lucide-arrow-right,
+button:hover > .lucide-arrow-right,
+.ix:hover .lucide-arrow-right { translate: calc(var(--dir) * 4px) 0; }
+.nudge-back:hover > .lucide-arrow-right { translate: calc(var(--dir) * -4px) 0; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn:active { scale: 0.97; }
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(calc(var(--dir) * -130%));
+}
+.btn-sheen:hover::after {
+  transform: translateX(calc(var(--dir) * 130%));
+  transition: transform 0.85s var(--ease-out);
+}
+
+/* Footer and text links: underline grows from the start of the line. */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left 100%;
+  background-size: 0% 1.5px;
+  padding-bottom: 2px;
+  transition: background-size 0.45s var(--ease-out), color 0.2s ease;
+}
+[dir="rtl"] .link-underline { background-position: right 100%; }
+.link-underline:hover,
+.link-underline:focus-visible { background-size: 100% 1.5px; }
+
+/* Accordion: the answer slides in as the panel opens. */
+.acc-panel > div > * { transition: opacity 0.45s ease 0.05s, transform 0.5s var(--ease-out); }
+.acc-panel[inert] > div > * { opacity: 0; transform: translateY(-8px); }
+.spring { transition-timing-function: var(--ease-spring) !important; }
+
+/* Call-to-action bands: slowly panning gradient, drifting orb, turning rings. */
+.cta-band {
+  background-image: linear-gradient(120deg, var(--primary), #3d1d8a 45%, #5a2fc0 70%, var(--primary));
+  background-size: 220% 220%;
+  background-position: 0% 50%;
+  animation: gradient-pan 14s ease-in-out infinite alternate;
+}
+.orb-drift { animation: orb-drift 12s var(--ease-in-out) infinite; }
+
+/* Skeleton shimmer. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--lavender);
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--dir) * -100%));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 65%, transparent), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------- Scroll-linked effects (progressive enhancement: static where unsupported) ---------- */
+.timeline-fill { transform-origin: top; scale: 1 1; }
+@supports (animation-timeline: view()) {
+  .scroll-progress {
+    display: block;
+    animation: sd-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  .sd-hero-out {
+    animation: sd-rise-out linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  .sd-parallax {
+    animation: sd-parallax linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  .sd-media > div > * {
+    scale: 1.14;
+    animation: sd-pan linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  .sd-zoom {
+    animation: sd-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+  .timeline-fill {
+    animation: sd-fill linear both;
+    animation-timeline: view();
+    animation-range: cover 5% cover 65%;
+  }
+  @keyframes sd-progress { from { scale: 0 1; } to { scale: 1 1; } }
+  @keyframes sd-rise-out { to { translate: 0 -70px; opacity: 0.1; } }
+  @keyframes sd-parallax { from { translate: 0 calc(var(--px-amt, 40px) * -1); } to { translate: 0 var(--px-amt, 40px); } }
+  @keyframes sd-pan { from { translate: 0 -6%; } to { translate: 0 6%; } }
+  @keyframes sd-zoom { from { scale: 0.92; } to { scale: 1; } }
+  @keyframes sd-fill { from { scale: 1 0; } to { scale: 1 1; } }
+}
+
+/* ---------- Reduced motion: everything lands in its final state immediately ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
-  html.js .reveal { opacity: 1; transform: none; }
+  .sd-hero-out, .sd-parallax, .sd-media > div > *, .sd-zoom, .timeline-fill, .scroll-progress,
+  .hero-glow::before, .hero-glow::after, .cta-band, .orb-drift, .animate-spin-slow {
+    animation: none !important;
+  }
+  .sd-media > div > * { scale: 1; }
+  .timeline-fill { scale: 1 1; }
+  .depth { translate: none; }
+  html.js .reveal,
+  html.js .reveal > *,
+  html.js .reveal > :is(ul, ol) > *,
+  html.js .reveal .split-word,
+  html.js .reveal .heading-eyebrow,
+  html.js .reveal .heading-text,
+  html.js .reveal .reveal-icon { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .reveal-line { scale: 1 1; }
+  .ix > .card { transform: none; }
 }

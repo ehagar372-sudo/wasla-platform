@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
+import { Reveal } from "@/components/ui/reveal";
 
 export async function Footer() {
   const { t } = await getI18n();
@@ -33,9 +34,13 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface">
+    <footer className="site-footer relative mt-auto overflow-clip border-t border-border bg-surface">
+      {/* a soft brand line that draws across when the footer comes into view */}
+      <Reveal variant="fade" className="absolute inset-x-0 top-0">
+        <span aria-hidden="true" className="reveal-line block h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
+      </Reveal>
       <Container className="py-14">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <Reveal variant="stagger" className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo name={t.meta.siteName} label={t.meta.siteName} />
             <p className="mt-4 max-w-xs leading-7 text-muted">{t.footer.about}</p>
@@ -47,7 +52,7 @@ export async function Footer() {
               <ul className="space-y-2.5">
                 {col.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-text transition-colors hover:text-accent">
+                    <Link href={link.href} className="link-underline text-text hover:text-accent">
                       {link.label}
                     </Link>
                   </li>
@@ -55,7 +60,7 @@ export async function Footer() {
               </ul>
             </nav>
           ))}
-        </div>
+        </Reveal>
         <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {t.meta.siteName} (WASLA). {t.footer.rights}
