@@ -73,7 +73,7 @@ export default async function SkillPage({ params }: Props) {
         <article className="stagger-in">
           <div className="media-reveal rounded-3xl">
           <PhotoSlot
-            file={categoryPhoto(listing.category?.slug) ?? "/photos/categories/other.jpg"}
+            file={categoryPhoto(listing.category?.slug)}
             alt={listing.category?.name ?? listing.title}
             priority
             sizes="(min-width: 1024px) 700px, 100vw"

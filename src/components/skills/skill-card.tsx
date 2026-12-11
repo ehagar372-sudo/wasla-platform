@@ -16,7 +16,7 @@ export function SkillCard({ listing, t, locale }: { listing: Listing; t: Dict; l
     <InteractiveCard>
       <article className="card card-hover flex h-full flex-col overflow-hidden">
         <PhotoSlot
-          file={categoryPhoto(slug) ?? "/photos/categories/other.jpg"}
+          file={categoryPhoto(slug)}
           alt={listing.category?.name ?? listing.title}
           className="photo-zoom aspect-[16/9]"
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

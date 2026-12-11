@@ -8,6 +8,8 @@ import { Container } from "@/components/ui/container";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, DemoNotice } from "@/components/ui/badge";
 import { CategoryIcon } from "@/components/ui/category-icon";
+import { PhotoSlot } from "@/components/ui/photo-slot";
+import { categoryPhoto } from "@/lib/photos";
 import { Reveal } from "@/components/ui/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 
@@ -41,9 +43,17 @@ export default async function ProfilePage({ params }: Props) {
         </div>
       )}
 
-      <header className="card enter enter-scale flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <div className="enter enter-pop [--d:200ms]">
-          <Avatar name={member.name} url={member.avatarUrl} size="xl" />
+      <header className="card enter enter-scale overflow-hidden">
+        {/* Cover: the photo of the member's first skill category (decorative) */}
+        <PhotoSlot
+          file={categoryPhoto(member.offers[0]?.categorySlug)}
+          alt=""
+          sizes="(min-width: 1152px) 1100px, 100vw"
+          className="aspect-[16/5] max-h-52 w-full sm:aspect-[16/4]"
+        />
+        <div className="flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="enter enter-pop [--d:200ms] -mt-16 sm:mt-0 sm:-ms-1 sm:-mt-20">
+          <Avatar name={member.name} url={member.avatarUrl} size="xl" className="ring-4" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
@@ -59,6 +69,7 @@ export default async function ProfilePage({ params }: Props) {
               {p.availability}: {member.availability}
             </p>
           )}
+        </div>
         </div>
       </header>
 

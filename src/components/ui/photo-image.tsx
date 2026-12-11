@@ -16,6 +16,7 @@ export function PhotoImage({
   priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (failed) return null;
   return (
     <Image
@@ -25,7 +26,9 @@ export function PhotoImage({
       sizes={sizes ?? "(min-width: 1024px) 50vw, 100vw"}
       priority={priority}
       onError={() => setFailed(true)}
-      className="object-cover"
+      onLoad={() => setLoaded(true)}
+      quality={78}
+      className={`object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
     />
   );
 }

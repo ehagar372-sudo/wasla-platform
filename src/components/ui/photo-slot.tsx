@@ -6,6 +6,7 @@ import { PhotoImage } from "./photo-image";
 import { BrandArt } from "./brand-art";
 
 function photoExists(file: string): boolean {
+  if (/^https:\/\//.test(file)) return true; // remote photo (see next.config.ts remotePatterns)
   try {
     return fs.existsSync(path.join(process.cwd(), "public", file));
   } catch {
@@ -32,7 +33,7 @@ export function PhotoSlot({ file, alt, className, sizes, priority, fallback }: P
   const exists = photoExists(file);
 
   return (
-    <div className={cx("relative overflow-clip bg-lavender", className)}>
+    <div className={cx("photo-grade relative overflow-clip bg-lavender", className)}>
       <div
         role={exists ? undefined : "img"}
         aria-label={exists ? undefined : alt}

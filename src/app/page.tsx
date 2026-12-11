@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Check, GraduationCap, HeartHandshake, Search, Sparkles, UserPlus, Users, Wallet } from "lucide-react";
 import { getI18n } from "@/lib/i18n/server";
 import { getCategories, getListings } from "@/lib/data";
-import { photos } from "@/lib/photos";
+import { categoryPhoto, photos } from "@/lib/photos";
 import { Container, Section, SectionHeading } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { PhotoSlot } from "@/components/ui/photo-slot";
@@ -140,12 +140,20 @@ export default async function HomePage() {
               <InteractiveCard tilt={8}>
                 <Link
                   href={`/explore?category=${c.slug}`}
-                  className="card card-hover flex h-full flex-col items-center gap-3 p-6 text-center"
+                  className="card card-hover flex h-full flex-col overflow-hidden text-center"
                 >
-                  <span className="icon-pop icon-fill grid size-14 place-items-center rounded-2xl bg-lavender text-accent">
-                    <CategoryIcon slug={c.slug} className="size-7" />
+                  <PhotoSlot
+                    file={categoryPhoto(c.slug)}
+                    alt={c.name}
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                    className="photo-zoom aspect-[4/3]"
+                  />
+                  <span className="relative flex flex-1 flex-col items-center gap-2 px-4 pb-5 pt-9">
+                    <span className="icon-pop icon-fill absolute -top-6 grid size-12 place-items-center rounded-2xl border border-border bg-surface text-accent shadow-[var(--shadow)]">
+                      <CategoryIcon slug={c.slug} className="size-6" />
+                    </span>
+                    <span className="font-bold leading-snug">{c.name}</span>
                   </span>
-                  <span className="font-bold leading-snug">{c.name}</span>
                 </Link>
               </InteractiveCard>
             </Reveal>
