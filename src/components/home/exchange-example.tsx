@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cx } from "@/lib/utils";
+import * as m from "motion/react-m";
 
 type View = "a" | "b" | "both";
 
@@ -37,10 +38,18 @@ export function ExchangeExample() {
             aria-pressed={view === o.id}
             onClick={() => setView(o.id)}
             className={cx(
-              "min-h-10 rounded-full px-5 text-sm font-semibold transition-colors",
-              view === o.id ? "bg-primary text-primary-fg" : "text-muted hover:bg-lavender hover:text-text",
+              "relative isolate min-h-10 rounded-full px-5 text-sm font-semibold transition-colors duration-300 active:scale-95",
+              view === o.id ? "text-primary-fg" : "text-muted hover:bg-lavender hover:text-text",
             )}
           >
+            {view === o.id && (
+              <m.span
+                layoutId="exchange-pill"
+                aria-hidden="true"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                className="absolute inset-0 -z-10 rounded-full bg-primary"
+              />
+            )}
             {o.label}
           </button>
         ))}
@@ -53,8 +62,8 @@ export function ExchangeExample() {
             <div
               key={person.id}
               className={cx(
-                "card p-6 transition-all duration-300",
-                active ? "border-primary/60 shadow-[var(--shadow-lg)]" : "opacity-60",
+                "card p-6 transition-all duration-500",
+                active ? "border-primary/60 shadow-[var(--shadow-lg)] -translate-y-1" : "scale-[0.97] opacity-60",
               )}
             >
               <div className="flex items-center gap-4">
@@ -100,7 +109,7 @@ export function ExchangeExample() {
         })}
       </div>
 
-      <p role="status" aria-live="polite" className="mx-auto mt-8 max-w-2xl rounded-2xl bg-lavender p-5 text-center text-lg leading-8">
+      <p key={view} role="status" aria-live="polite" className="enter enter-fade mx-auto mt-8 max-w-2xl rounded-2xl bg-lavender p-5 text-center text-lg leading-8">
         {result}
       </p>
     </div>

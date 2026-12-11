@@ -6,6 +6,10 @@ import { localeMeta } from "@/lib/i18n/dictionaries";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { MotionProvider } from "@/components/motion/motion-provider";
+import { RouteTransitions } from "@/components/motion/route-transitions";
+import { RouteCurtain, SiteIntro } from "@/components/motion/route-curtain";
+import { Suspense } from "react";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -29,10 +33,11 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before first paint: applies the saved theme (or the system preference on a first visit)
- * and flags that JavaScript is available so scroll-reveal animations can be enabled.
+ * Runs before first paint: applies the saved theme (or the system preference on a first visit),
+ * flags that JavaScript is available so scroll-reveal animations can be enabled, and plays the short
+ * opening intro once per browser session (never when reduced motion is requested).
  */
-const themeScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('wasla-theme');var dark=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(dark)d.classList.add('dark');}catch(e){}})();`;
+const themeScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('wasla-theme');var dark=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(dark)d.classList.add('dark');}catch(e){}try{if(!sessionStorage.getItem('wasla-intro')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro');sessionStorage.setItem('wasla-intro','1');}}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, t } = await getI18n();
@@ -46,17 +51,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="flex min-h-screen flex-col antialiased">
         <I18nProvider locale={locale} t={t}>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2.5 focus:font-semibold focus:text-primary-fg"
-          >
-            {t.nav.skip}
-          </a>
-          <Navbar />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          {/* MotionProvider and the transition components render no wrapper elements. */}
+          <MotionProvider>
+            <SiteIntro name={t.meta.siteName} />
+            <RouteCurtain />
+            <Suspense fallback={null}>
+              <RouteTransitions />
+            </Suspense>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2.5 focus:font-semibold focus:text-primary-fg"
+            >
+              {t.nav.skip}
+            </a>
+            <Navbar />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </MotionProvider>
         </I18nProvider>
       </body>
     </html>

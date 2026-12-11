@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/utils";
+import { Reveal } from "./reveal";
+import { SplitWords } from "@/components/motion/split-words";
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx("mx-auto w-full max-w-6xl px-5 sm:px-8", className)}>{children}</div>;
@@ -37,14 +39,17 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cx("max-w-2xl", align === "center" ? "mx-auto text-center" : "text-start", className)}>
+    // Scroll-triggered: the eyebrow pops, the title rises word by word, then the text follows.
+    <Reveal variant="none" className={cx("max-w-2xl", align === "center" ? "mx-auto text-center" : "text-start", className)}>
       {eyebrow && (
-        <p className="mb-3 inline-flex rounded-full bg-lavender px-3.5 py-1 text-sm font-semibold text-accent">
+        <p className="heading-eyebrow mb-3 inline-flex rounded-full bg-lavender px-3.5 py-1 text-sm font-semibold text-accent">
           {eyebrow}
         </p>
       )}
-      <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
-      {text && <p className="mt-4 text-lg leading-8 text-muted">{text}</p>}
-    </div>
+      <h2 className="text-3xl font-extrabold sm:text-4xl">
+        <SplitWords text={title} mode="reveal" />
+      </h2>
+      {text && <p className="heading-text mt-4 text-lg leading-8 text-muted">{text}</p>}
+    </Reveal>
   );
 }

@@ -26,8 +26,8 @@ export function BrandArt({ className }: { className?: string }) {
       <circle cx="330" cy="70" r="110" fill="var(--primary)" opacity="0.07" />
       <circle cx="60" cy="350" r="130" fill="var(--primary)" opacity="0.06" />
       <g fill="none" strokeWidth="14" strokeLinecap="round">
-        <circle cx="168" cy="200" r="78" stroke="var(--primary)" opacity="0.9" />
-        <circle cx="232" cy="200" r="78" stroke="var(--ring)" opacity="0.85" />
+        <circle className="brand-ring-a" cx="168" cy="200" r="78" stroke="var(--primary)" opacity="0.9" />
+        <circle className="brand-ring-b" cx="232" cy="200" r="78" stroke="var(--ring)" opacity="0.85" />
       </g>
     </svg>
   );

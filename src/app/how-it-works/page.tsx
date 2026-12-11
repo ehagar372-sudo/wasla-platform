@@ -9,6 +9,10 @@ import { PhotoSlot } from "@/components/ui/photo-slot";
 import { Reveal } from "@/components/ui/reveal";
 import { Accordion } from "@/components/ui/accordion";
 import { ExchangeExample } from "@/components/home/exchange-example";
+import { SplitWords } from "@/components/motion/split-words";
+import { PointerField } from "@/components/motion/pointer-field";
+import { Magnetic } from "@/components/motion/magnetic";
+import { CtaBand } from "@/components/motion/cta-band";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -34,50 +38,61 @@ export default async function HowItWorksPage() {
   return (
     <>
       {/* HERO */}
-      <section className="hero-glow relative overflow-hidden border-b border-border">
+      <PointerField className="hero-glow relative overflow-clip border-b border-border">
         <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16">
-          <div className="animate-fade-up">
-            <p className="mb-5 inline-flex rounded-full bg-lavender px-4 py-1.5 text-sm font-semibold text-accent">
+          <div className="sd-hero-out">
+            <p className="enter enter-pop mb-5 inline-flex rounded-full bg-lavender px-4 py-1.5 text-sm font-semibold text-accent">
               {h.hero.eyebrow}
             </p>
-            <h1 className="text-4xl font-black sm:text-5xl">{h.hero.title}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-muted">{h.hero.text}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/sign-up" size="lg">
-                {h.hero.ctaPrimary}
-              </ButtonLink>
-              <ButtonLink href="/explore" variant="secondary" size="lg">
-                {h.hero.ctaSecondary}
-              </ButtonLink>
+            <h1 className="text-4xl font-black sm:text-5xl">
+              <SplitWords text={h.hero.title} delay={120} />
+            </h1>
+            <p className="enter [--d:480ms] mt-6 max-w-xl text-lg leading-8 text-muted">{h.hero.text}</p>
+            <div className="enter [--d:640ms] mt-9 flex flex-wrap gap-3">
+              <Magnetic>
+                <ButtonLink href="/sign-up" size="lg">
+                  {h.hero.ctaPrimary}
+                </ButtonLink>
+              </Magnetic>
+              <Magnetic>
+                <ButtonLink href="/explore" variant="secondary" size="lg">
+                  {h.hero.ctaSecondary}
+                </ButtonLink>
+              </Magnetic>
             </div>
           </div>
-          <div className="animate-fade-up [animation-delay:150ms]">
-            <PhotoSlot
-              file={photos.howHero.file}
-              alt={photos.howHero.alt[locale]}
-              priority
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="aspect-[4/3] rounded-[2rem] shadow-[var(--shadow-lg)] ring-1 ring-border"
-            />
+          <div className="sd-parallax [--px-amt:22px]">
+            <div className="depth [--depth:-10]">
+              <div className="media-reveal brand-live enter enter-fade [--d:180ms] rounded-[2rem] shadow-[var(--shadow-lg)] ring-1 ring-border">
+                <PhotoSlot
+                  file={photos.howHero.file}
+                  alt={photos.howHero.alt[locale]}
+                  priority
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                  className="aspect-[4/3] rounded-[2rem]"
+                />
+              </div>
+            </div>
           </div>
         </Container>
-      </section>
+      </PointerField>
 
       {/* STEPS TIMELINE */}
       <Section>
         <SectionHeading eyebrow={h.steps.eyebrow} title={h.steps.title} text={h.steps.text} />
         <ol className="relative mx-auto mt-16 max-w-3xl space-y-8">
-          {/* connecting line */}
+          {/* connecting line: a faint track that fills with colour as you scroll through the steps */}
+          <span aria-hidden="true" className="absolute start-7 top-2 bottom-2 w-0.5 rounded-full bg-border sm:start-8" />
           <span
             aria-hidden="true"
-            className="absolute start-7 top-2 bottom-2 w-0.5 bg-gradient-to-b from-primary via-ring to-transparent sm:start-8"
+            className="timeline-fill absolute start-7 top-2 bottom-2 w-0.5 rounded-full bg-gradient-to-b from-primary via-ring to-primary/30 sm:start-8"
           />
           {h.steps.items.map((step, i) => {
             const Icon = stepIcons[i] ?? UserPlus;
             return (
               <li key={step.title} className="relative ps-20 sm:ps-24">
-                <Reveal delay={i * 60}>
-                  <span className="absolute start-0 top-0 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_10px_24px_-10px_var(--primary)] sm:size-16">
+                <Reveal variant="end" delay={60}>
+                  <span className="reveal-icon absolute start-0 top-0 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_10px_24px_-10px_var(--primary)] sm:size-16">
                     <Icon className="size-6 sm:size-7" aria-hidden="true" />
                   </span>
                   <div className="card card-hover p-6">
@@ -109,9 +124,9 @@ export default async function HowItWorksPage() {
           {h.why.items.map((item, i) => {
             const Icon = whyIcons[i] ?? Sparkles;
             return (
-              <Reveal key={item.title} delay={i * 70}>
+              <Reveal key={item.title} variant="scale" delay={i * 90} className="h-full">
                 <div className="card card-hover h-full p-6">
-                  <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
+                  <span className="icon-pop icon-fill mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="font-bold leading-snug">{item.title}</h3>
@@ -126,35 +141,29 @@ export default async function HowItWorksPage() {
       {/* FAQ */}
       <Section tone="soft">
         <SectionHeading eyebrow={h.faq.eyebrow} title={h.faq.title} />
-        <div className="mx-auto mt-12 max-w-3xl">
+        <Reveal variant="up" className="mx-auto mt-12 max-w-3xl">
           <Accordion items={faqItems} />
           <div className="mt-8 text-center">
-            <Link href="/faq" className="inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+            <Link href="/faq" className="link-underline inline-flex items-center gap-2 font-semibold text-accent">
               {h.faq.all}
               <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </Reveal>
       </Section>
 
       {/* FINAL CTA */}
       <Section>
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary to-[#3d1d8a] px-6 py-14 text-center text-white sm:px-14 sm:py-20">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -end-24 size-72 rounded-full bg-white/10 blur-2xl"
-            />
-            <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold sm:text-4xl">{h.cta.title}</h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-lg leading-8 text-white/85">{h.cta.text}</p>
+        <CtaBand title={h.cta.title} text={h.cta.text}>
+          <Magnetic>
             <Link
               href="/sign-up"
-              className="relative mt-9 inline-flex min-h-12 items-center justify-center rounded-full bg-white px-8 font-bold text-[#3d1d8a] transition hover:-translate-y-0.5 hover:bg-lavender"
+              className="btn btn-sheen inline-flex min-h-12 items-center justify-center rounded-full bg-white px-8 font-bold text-[#3d1d8a] shadow-[0_12px_30px_-12px_rgb(0_0_0/0.5)] transition hover:-translate-y-0.5 hover:bg-lavender"
             >
               {h.cta.button}
             </Link>
-          </div>
-        </Reveal>
+          </Magnetic>
+        </CtaBand>
       </Section>
     </>
   );

@@ -9,8 +9,8 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
   const { t } = useI18n();
   return (
     <Container className="grid min-h-[60vh] place-items-center py-20">
-      <div role="alert" className="max-w-md text-center">
-        <span className="mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-danger/15 text-danger">
+      <div role="alert" className="enter enter-scale max-w-md text-center">
+        <span className="animate-float mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-danger/15 text-danger">
           <TriangleAlert className="size-8" aria-hidden="true" />
         </span>
         <h1 className="text-3xl font-extrabold">{t.common.errorTitle}</h1>

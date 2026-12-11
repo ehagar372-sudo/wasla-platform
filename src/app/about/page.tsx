@@ -6,6 +6,8 @@ import { Container, Section, SectionHeading } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { PhotoSlot } from "@/components/ui/photo-slot";
 import { Reveal } from "@/components/ui/reveal";
+import { SplitWords } from "@/components/motion/split-words";
+import { InteractiveCard } from "@/components/motion/interactive-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,22 +23,26 @@ export default async function AboutPage() {
     <>
       <section className="hero-glow border-b border-border">
         <Container className="py-14 sm:py-20">
-          <h1 className="text-4xl font-black sm:text-5xl">{a.title}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">{a.text}</p>
+          <h1 className="text-4xl font-black sm:text-5xl">
+            <SplitWords text={a.title} />
+          </h1>
+          <p className="enter [--d:360ms] mt-5 max-w-2xl text-lg leading-8 text-muted">{a.text}</p>
         </Container>
       </section>
 
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <Reveal>
-            <h2 className="text-3xl font-extrabold">{a.storyTitle}</h2>
-            <div className="mt-5 space-y-4 text-lg leading-8 text-muted">
+          <Reveal variant="none">
+            <h2 className="text-3xl font-extrabold">
+              <SplitWords text={a.storyTitle} mode="reveal" />
+            </h2>
+            <div className="heading-text mt-5 space-y-4 text-lg leading-8 text-muted">
               {a.story.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal variant="media" className="sd-media brand-live rounded-3xl" delay={100}>
             <PhotoSlot
               file={photos.about.file}
               alt={photos.about.alt[locale]}
@@ -51,15 +57,17 @@ export default async function AboutPage() {
           {[
             { icon: Eye, title: a.visionTitle, text: a.vision },
             { icon: Rocket, title: a.missionTitle, text: a.mission },
-          ].map((item) => (
-            <Reveal key={item.title}>
-              <div className="card h-full p-8">
-                <span className="mb-5 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg">
+          ].map((item, i) => (
+            <Reveal key={item.title} variant={i === 0 ? "start" : "end"} className="h-full">
+              <InteractiveCard tilt={4}>
+              <div className="card card-hover h-full p-8">
+                <span className="icon-pop mb-5 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_10px_24px_-10px_var(--primary)]">
                   <item.icon className="size-7" aria-hidden="true" />
                 </span>
                 <h2 className="text-2xl font-bold">{item.title}</h2>
                 <p className="mt-3 text-lg leading-8 text-muted">{item.text}</p>
               </div>
+              </InteractiveCard>
             </Reveal>
           ))}
         </div>
@@ -71,9 +79,9 @@ export default async function AboutPage() {
           {a.values.map((v, i) => {
             const Icon = valueIcons[i] ?? Users;
             return (
-              <Reveal key={v.title} delay={i * 70}>
-                <div className="card h-full p-6">
-                  <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
+              <Reveal key={v.title} variant="scale" delay={i * 90} className="h-full">
+                <div className="card card-hover h-full p-6">
+                  <span className="icon-pop icon-fill mb-4 grid size-12 place-items-center rounded-2xl bg-lavender text-accent">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="font-bold">{v.title}</h3>
@@ -87,20 +95,20 @@ export default async function AboutPage() {
 
       <Section tone="soft">
         <div className="grid gap-10 md:grid-cols-2">
-          <Reveal>
+          <Reveal variant="start">
             <h2 className="text-2xl font-bold">{a.whyTitle}</h2>
             <p className="mt-3 text-lg leading-8 text-muted">{a.why}</p>
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal variant="end" delay={100}>
             <h2 className="text-2xl font-bold">{a.communityTitle}</h2>
             <p className="mt-3 text-lg leading-8 text-muted">{a.community}</p>
           </Reveal>
         </div>
-        <div className="mt-12 text-center">
+        <Reveal variant="scale" className="mt-12 text-center">
           <ButtonLink href="/sign-up" size="lg">
             {a.cta}
           </ButtonLink>
-        </div>
+        </Reveal>
       </Section>
     </>
   );
