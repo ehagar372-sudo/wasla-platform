@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, LogIn, Send, TriangleAlert } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { sendExchangeRequest } from "@/app/actions/requests";
 import { useI18n } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 
@@ -60,36 +60,14 @@ export function RequestExchange({ listingId, skillId, teacherId, userId, isDemo,
     setStatus("sending");
 
     try {
-      const supabase = createClient();
-      // The live schema has no unique index on pending requests, so check for a duplicate here.
-      const { data: existing, error: lookupError } = await supabase
-        .from("exchange_requests")
-        .select("id")
-        .eq("sender_id", userId)
-        .eq("recipient_id", teacherId)
-        .eq("requested_skill_id", skillId)
-        .eq("status", "pending")
-        .limit(1);
-      if (lookupError) {
-        setStatus("error");
-        return;
+      // Validated and authorised on the server (signed in, recipient offers the skill, no duplicate).
+      const result = await sendExchangeRequest({ teacherId, skillId, message: trimmed });
+      if (result === "success") {
+        setMessage("");
+        setStatus("success");
+      } else {
+        setStatus(result === "duplicate" ? "duplicate" : "error");
       }
-      if (existing && existing.length > 0) {
-        setStatus("duplicate");
-        return;
-      }
-      const { error } = await supabase.from("exchange_requests").insert({
-        sender_id: userId,
-        recipient_id: teacherId,
-        requested_skill_id: skillId,
-        message: trimmed,
-      });
-      if (error) {
-        setStatus(error.code === "23505" ? "duplicate" : "error");
-        return;
-      }
-      setMessage("");
-      setStatus("success");
     } catch {
       setStatus("error");
     }

@@ -36,6 +36,12 @@ export async function Navbar() {
 
   const authActions = userId ? (
     <>
+      <ButtonLink href="/account" variant="ghost" size="sm">
+        {t.account.myAccount}
+      </ButtonLink>
+      <ButtonLink href="/requests" variant="ghost" size="sm">
+        {t.account.requestsLink}
+      </ButtonLink>
       <ButtonLink href={`/profile/${userId}`} variant="secondary" size="sm">
         <UserRound className="size-4" aria-hidden="true" />
         {t.nav.myProfile}
